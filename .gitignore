@@ -33,3 +33,6 @@ repo-scanner/
 
 # Feedback de producción (POST-TEST)
 /data/feedback/
+
+# Datos del filtro
+/tests/filtro/micronas/archivos/

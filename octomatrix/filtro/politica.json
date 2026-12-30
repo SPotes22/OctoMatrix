@@ -1,0 +1,13 @@
+{
+  "hosts_propios": [],
+  "rutas": {
+    "/": {"metodos": ["GET", "POST"]},
+    "/inicio": {"metodos": ["GET"]},
+    "/logout": {"metodos": ["GET"]},
+    "/listar": {"metodos": ["GET"]},
+    "/subir": {"metodos": ["GET", "POST"], "archivos": ["archivo"]},
+    "/descargar/<nombre>": {"metodos": ["GET"], "archivos": ["nombre"]},
+    "/eliminar": {"metodos": ["GET", "POST"], "archivos": ["archivo"], "desde": ["127.0.0.1/32"]},
+    "/favicon.ico": {"metodos": ["GET"]}
+  }
+}

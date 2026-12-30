@@ -1,0 +1,37 @@
+{
+  "ataques_para_escalar": 3,
+  "ventana_min": 10,
+  "raros_por_minuto": 10,
+  "bloqueo_min": 60,
+  "guardar_dias": 30,
+  "nunca_bloquear": [
+    "127.0.0.1/32"
+  ],
+  "url_panel": "http://127.0.0.1:5051",
+  "roles": {
+    "admin_bloqueos": [
+      "bloqueo"
+    ],
+    "operaciones": [
+      "revision"
+    ],
+    "admin_reglas": [
+      "regla"
+    ]
+  },
+  "correo": {
+    "servidor": "127.0.0.1",
+    "puerto": 2525,
+    "de": "octomatrix@example.internal",
+    "para": {
+      "bloqueo": "avisos@example.internal",
+      "revision": "avisos@example.internal",
+      "regla": "avisos@example.internal"
+    }
+  },
+  "puestos": {
+    "bloqueo": "Bloqueos",
+    "revision": "Operaciones",
+    "regla": "Reglas"
+  }
+}

@@ -102,7 +102,8 @@ class Clasificador:
 
     def mirar(self, valores):
         """valores: [(campo, texto)]. Devuelve (campo, texto, tipo, puntaje) del más sospechoso, o None."""
-        valores = [(c, t) for c, t in valores if t]
+        # En uno o dos caracteres no cabe un ataque (next=/), salvo la comilla suelta con la que se tantea una consulta.
+        valores = [(c, t) for c, t in valores if len(t) > 2 or "'" in t or '"' in t]
         if not valores:
             return None
         p, tipos = self.puntajes([t for _, t in valores])

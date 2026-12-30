@@ -1,7 +1,9 @@
+import numpy as np
 import logging, re, socketserver, threading, time, unittest
 from comun import *
 from octomatrix.filtro.avisos import enviar_pendientes
 from octomatrix.filtro.casos import NoSePuede
+from octomatrix.filtro.clasificador import Clasificador
 from octomatrix.filtro.panel import crear_panel
 from octomatrix.filtro.revisar import revisar
 from werkzeug.security import generate_password_hash
@@ -72,6 +74,15 @@ class Puerta(unittest.TestCase):
         self.assertEqual((caso["tipo"], caso["veces"]), ("revision", 30))
         self.assertIn("A05 Inyección", caso["detalle"])
         self.assertEqual(self.casos.filas("SELECT * FROM bloqueos"), [])
+
+    def test_la_ia_no_mira_valores_minimos(self):
+        class Modelo:  # marca todo
+            classes_ = ["normal", "ssti"]
+        c = Clasificador(Modelo(), 0.5)
+        c.puntajes = lambda textos: (np.ones(len(textos)), ["ssti"] * len(textos))
+        self.assertIsNone(c.mirar([("next", "/"), ("q", ":)"), ("v", "")]))
+        self.assertEqual(c.mirar([("next", "/"), ("q", "'")])[1], "'")
+        self.assertEqual(c.mirar([("next", "/"), ("q", "{{7*7}}")])[1], "{{7*7}}")
 
 
 class Escalaciones(unittest.TestCase):

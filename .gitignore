@@ -20,19 +20,16 @@ PiMusic/
 Paranoid-Vault/
 repo-scanner/
 
-# Datos crudos y procesados (se regeneran con scripts/download_data.py)
+# Datos y ajustes de cada instalación
 /data/
-*.parquet
 .pytest_cache/
 
-# Artefactos de modelo y salidas (se regeneran con scripts/train.py)
+# Artefactos de modelo y salidas (se regeneran con scripts/entrenar_clasificador.py)
 /models/
 /output/
 *.joblib
 *.joblib.sha256
 
-# Feedback de producción (POST-TEST)
-/data/feedback/
 
 # Datos del filtro
 /tests/filtro/micronas/archivos/

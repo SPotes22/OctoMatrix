@@ -12,4 +12,6 @@ python gen_manual.py    # Manual_de_implementacion.pdf (post-exportación)
 ```
 
 Números y contenido salen de los resultados reales del proyecto
-(docs/DATA.md, docs/MODEL.md, docs/METRICS.md, docs/MOE.md).
+(docs/DATA.md, docs/MODEL.md, docs/METRICS.md y docs/MOE.md, en la rama
+[`archivo-modelo-anterior`](https://github.com/SPotes22/OctoMatrix/tree/archivo-modelo-anterior/docs)). Hablan de
+ese modelo, no del filtro actual.

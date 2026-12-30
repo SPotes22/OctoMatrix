@@ -16,6 +16,7 @@ Las reglas seguras cortan. La IA mira aparte lo que las reglas dejaron pasar y s
 
 ```
 cd tests/filtro
+python -m pytest -q ../test_base.py              # señales y ataques de ejemplo
 python test_octo.py                              # filtro, casos, correo, panel e IA
 python test_arranque.py                          # servicio completo y las tres personas
 cd ../..
@@ -24,7 +25,7 @@ python scripts/medir_filtro.py                   # borrado fuera de la carpeta, 
 python scripts/medir_registro.py access.log      # falsos positivos con tráfico propio
 ```
 
-Además de `requirements.txt` hacen falta `flask`, `waitress`, `flask-login` y `flask-bcrypt` (las dos últimas, solo para microNAS).
+Todo lo necesario está en `requirements.txt`.
 
 ## Prender
 

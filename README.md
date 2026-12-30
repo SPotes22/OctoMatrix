@@ -34,7 +34,7 @@ Para prenderlo, entrenar la IA y medir, sigue [docs/FILTRO.md](docs/FILTRO.md).
 | `octomatrix/filtro/` | La puerta, las reglas, la IA, los casos, los correos y el panel |
 | `octomatrix/data/`, `octomatrix/features.py` | Ataques de ejemplo y señales con que se entrena la IA |
 | `scripts/` | Prender el filtro, entrenar la IA y medir |
-| `tests/` | Pruebas, con una copia de microNAS para atacarla sin riesgo |
+| `tests/` | Pruebas, con una copia de microNAS para atacarla sin riesgo. Es la versión vulnerable, etiqueta [`vulnerable-tesis`](https://github.com/SPotes22/MicroNAS-Flask/tree/vulnerable-tesis); `main` ya está corregido |
 | `despliegue/` | Borradores de Nginx y ngrok, sin probar |
 | [`docs/FILTRO.md`](docs/FILTRO.md) | Uso, ajustes y límites |
 | [`docs/OWASP.md`](docs/OWASP.md) | Qué detecta del OWASP Top 10:2025 y las mediciones |

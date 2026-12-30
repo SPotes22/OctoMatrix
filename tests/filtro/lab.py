@@ -9,7 +9,7 @@ from pathlib import Path
 from waitress import create_server
 
 AQUI = Path(__file__).parent
-MICRONAS = Path(os.environ.get("MICRONAS", AQUI / "micronas")).resolve()  # otra copia: MICRONAS=carpeta del clon
+MICRONAS = Path(os.environ.get("MICRONAS", AQUI / "micronas")).resolve()  # otra copia: MICRONAS=carpeta. La de aquí es la vulnerable (etiqueta vulnerable-tesis de MicroNAS-Flask)
 CLAVES = {u: secrets.token_urlsafe(12) for u in ("admin", "cliente", "usuario")}
 
 

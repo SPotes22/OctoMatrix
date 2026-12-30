@@ -7,7 +7,8 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 from .casos import DECISIONES, NoSePuede
 
-BANDEJAS = {"bloqueo": "Bloqueos", "revision": "Por revisar", "regla": "Reglas nuevas"}
+BANDEJAS = {"bloqueo": "Bloqueos (Chief Executive)", "revision": "Por revisar (Senior Executive)",
+            "regla": "Reglas nuevas (Chief Operator)"}
 HTML = """<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>OctoMatrix</title><style>body{font:16px system-ui;max-width:60rem;margin:2rem auto;padding:0 1rem}
 table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #ccc;padding:.4rem;text-align:left}

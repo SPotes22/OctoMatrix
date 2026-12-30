@@ -52,5 +52,5 @@ def montar(politica=POLITICA, **cambios):
     app, base = micronas()
     directo, _ = servir(app)
     casos = nuevos_casos(**cambios)
-    filtrado, _ = servir(crear_puerta(casos, politica, ("127.0.0.1", directo)))
+    filtrado, _ = servir(crear_puerta(casos, politica, ("127.0.0.1", directo), llave_app=app.secret_key))
     return casos, base, directo, filtrado

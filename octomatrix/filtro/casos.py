@@ -76,7 +76,7 @@ class Casos:
                 if n >= self.c["ataques_para_escalar"]:
                     self._abrir_caso(con, "bloqueo", ip, ip, ident,
                                      f"{n} ataques en {self.c['ventana_min']} minutos; el último, {explicar(h.regla)}")
-            elif h.accion == "raro" or h.regla == "origen_no_permitido":
+            elif h.accion == "raro" or h.regla in ("origen_no_permitido", "rol_no_permitido"):
                 self._abrir_caso(con, "revision", f"{h.regla}|{decision.patron}|{h.campo}|{ip}", ip, ident,
                                  f"{'La IA cree que' if h.regla.startswith('ia_') else 'Regla'}: "
                                  f"{explicar(h.regla)}. En {decision.ruta[:200]}, campo {h.campo[:60]}")

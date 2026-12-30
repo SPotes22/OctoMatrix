@@ -6,6 +6,8 @@ from octomatrix.filtro.casos import NoSePuede
 from octomatrix.filtro.clasificador import Clasificador
 from octomatrix.filtro.panel import crear_panel
 from octomatrix.filtro.revisar import revisar
+from flask import Flask
+from flask.sessions import SecureCookieSessionInterface
 from werkzeug.security import generate_password_hash
 logging.getLogger("werkzeug").setLevel(logging.ERROR)
 LIBRE = {"rutas": {"/copias/<x>": {"metodos": ["GET"]}, "/buscar": {"metodos": ["GET", "POST"]}, "/descargar/<nombre>": {"metodos": ["GET"], "archivos": ["nombre"]}}}
@@ -74,6 +76,29 @@ class Puerta(unittest.TestCase):
         self.assertEqual((caso["tipo"], caso["veces"]), ("revision", 30))
         self.assertIn("A05 Inyección", caso["detalle"])
         self.assertEqual(self.casos.filas("SELECT * FROM bloqueos"), [])
+
+    def test_rol_del_usuario(self):
+        (self.base / "archivos" / "a.txt").write_text("x")
+        borrar = ("POST", "/eliminar", {"archivo": "a.txt"})
+        for usuario, sube, borra in (("usuario", 403, 403), ("cliente", 200, 403), ("admin", 200, 200)):
+            c = Cliente(self.c.puerto); c.entrar(usuario)
+            self.assertEqual(c.pedir("GET", "/listar")[0], 200)
+            self.assertEqual((c.subir("b.txt")[0], c.pedir(*borrar)[0]), (sube, borra), usuario)
+        reglas = [x["detalle"] for x in self.casos.filas("SELECT detalle FROM casos WHERE tipo='revision'")]
+        self.assertTrue(any("su rol no permite" in x for x in reglas))
+
+    def test_sesion_ausente_o_falsa(self):
+        (self.base / "archivos" / "a.txt").write_text("x")
+        buena = self.c.galletas["session"]
+        otra = Flask("x"); otra.secret_key = "llave-del-atacante"
+        falsa = SecureCookieSessionInterface().get_signing_serializer(otra).dumps({"_user_id": "admin"})
+        for galleta in ("", "session=nada", f"session={falsa}", f"session={buena}; session={falsa}", f"session={falsa}; session={buena}"):
+            e = Cliente(self.c.puerto).pedir("POST", "/eliminar", {"archivo": "a.txt"}, {"Cookie": galleta})[0]
+            self.assertEqual(e, 401, galleta[:20])
+        self.assertTrue((self.base / "archivos" / "a.txt").exists())
+        p, _ = servir(crear_puerta(self.casos, POLITICA, ("127.0.0.1", self.directo)))  # sin llave se niega
+        c = Cliente(p); c.entrar()
+        self.assertEqual((c.pedir("GET", "/listar")[0], c.pedir("GET", "/eliminar")[0]), (200, 401))
 
     def test_la_ia_no_mira_valores_minimos(self):
         class Modelo:  # marca todo
@@ -186,14 +211,14 @@ class CorreoYPanel(unittest.TestCase):
             correo = {**CONFIG["correo"], "puerto": s.server_address[1]}
             self.assertEqual((enviar_pendientes(c, correo), enviar_pendientes(c, correo)), (2, 0))
             s.shutdown()
-        self.assertIn("[Bloqueos]", s.correos[0]["texto"]); self.assertIn("[Operaciones]", s.correos[1]["texto"])
+        self.assertIn("[Chief Executive]", s.correos[0]["texto"]); self.assertIn("[Senior Executive]", s.correos[1]["texto"])
         self.assertTrue(all("avisos@example.internal" in x["para"] for x in s.correos))
 
     def test_panel(self):
         c = nuevos_casos()
         d = revisar(LIBRE, "GET", "/.env", "10.0.0.5")
         for _ in range(3): c.anotar("10.0.0.5", "GET", d)
-        us = {n: {"clave": generate_password_hash("x"), "roles": [r]} for n, r in (("ana", "admin_bloqueos"), ("ope", "operaciones"), ("reg", "admin_reglas"))}
+        us = {n: {"clave": generate_password_hash("x"), "roles": [r]} for n, r in (("ana", "chief_executive"), ("ope", "senior_executive"), ("reg", "chief_operator"))}
         app = crear_panel(c, us, CONFIG["roles"], "k")
         def entrar(n, clave="x"):
             w = app.test_client()

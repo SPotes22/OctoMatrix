@@ -11,19 +11,20 @@ class Arranque(unittest.TestCase):
         (datos / "usuarios.json").write_text(json.dumps(usuarios))
         app, self.base = micronas()
         destino, _ = servir(app)
-        env = {**os.environ, "OCTO_DATOS": str(datos), "OCTO_DESTINO": f"127.0.0.1:{destino}", "OCTO_NGINX_SECRETO": "s3"}
+        env = {**os.environ, "OCTO_DATOS": str(datos), "OCTO_DESTINO": f"127.0.0.1:{destino}", "OCTO_NGINX_SECRETO": "s3",
+               "OCTO_LLAVE_APP": app.secret_key}
         return subprocess.Popen([PY, str(RAIZ / "scripts" / "filtro.py")], env=env, stderr=subprocess.PIPE, text=True)
 
     def test_no_prende_si_falta_una_persona(self):
-        u = {"ana": {"clave": "x", "roles": ["admin_bloqueos"]}}
-        self.assertIn("operaciones", self.correr(u).communicate(timeout=15)[1])
-        u = {"ana": {"clave": "x", "roles": ["admin_bloqueos", "admin_reglas"]}}
+        u = {"ana": {"clave": "x", "roles": ["chief_executive"]}}
+        self.assertIn("senior_executive", self.correr(u).communicate(timeout=15)[1])
+        u = {"ana": {"clave": "x", "roles": ["chief_executive", "chief_operator"]}}
         self.assertIn("un solo rol", self.correr(u).communicate(timeout=15)[1])
 
     def test_recorrido(self):
         h = generate_password_hash("x")
         p = self.correr({n: {"clave": h, "roles": [r]} for n, r in
-                         (("bloq", "admin_bloqueos"), ("ope", "operaciones"), ("reg", "admin_reglas"))})
+                         (("bloq", "chief_executive"), ("ope", "senior_executive"), ("reg", "chief_operator"))})
         try:
             nginx = {"X-Real-IP": "203.0.113.7", "X-Octo-Nginx": "s3"}
             c = Cliente(5050)

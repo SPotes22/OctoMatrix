@@ -8,6 +8,7 @@ from urllib.parse import urlencode
 
 from flask import Flask, Response, render_template_string, request
 
+from .sesion import lector_de_rol
 from .revisar import SECRETOS, Decision, Hallazgo, codificar, huella, revisar
 
 SALTO = {"connection", "keep-alive", "proxy-authenticate", "proxy-authorization", "te", "trailer",
@@ -54,14 +55,17 @@ def segunda_mirada(casos, clasificador, cupo=500):
     return encolar
 
 
-def crear_puerta(casos, politica, destino, secreto="", max_mb=16, clasificador=None):
+def crear_puerta(casos, politica, destino, secreto="", max_mb=16, clasificador=None, llave_app=""):
     """secreto: si hay Nginx delante, solo se atiende lo que traiga esta clave en X-Octo-Nginx.
 
-    Sin ella, alguien que llegue directo (o un túnel mal apuntado) podría inventarse la IP."""
+    Sin ella, alguien que llegue directo (o un túnel mal apuntado) podría inventarse la IP.
+    llave_app: la secret_key de la aplicación Flask protegida, para saber qué rol tiene quien entró."""
     app = Flask(__name__, static_folder=None)
     app.config["MAX_CONTENT_LENGTH"] = max_mb * 1024 * 1024
     host, puerto = destino
     app.mirar_despues = segunda_mirada(casos, clasificador) if clasificador else None
+
+    rol_de = lector_de_rol(politica.get("sesion", {}), llave_app)
 
     def quien():
         return request.headers.get("X-Real-IP", "?") if secreto else request.remote_addr
@@ -73,13 +77,13 @@ def crear_puerta(casos, politica, destino, secreto="", max_mb=16, clasificador=N
         ip = quien()
         bloqueada, excepciones = casos.estado(ip)
         if bloqueada:
-            return Response("Tu equipo está bloqueado por un rato. Habla con el administrador.\n", 403)
+            return Response("Tu equipo está bloqueado por un rato. Habla con quien administra la red.\n", 403)
         crudo = request.environ.get("REQUEST_URI") or request.environ.get("RAW_URI")
         if not crudo:
             return Response("Sin ruta original no se puede revisar.\n", 500)
         if crudo == "/_octo/reporte" and request.method == "POST":
             ok = casos.reportar(request.form.get("evento", ""), ip)
-            return Response("Listo, operaciones lo va a revisar.\n" if ok else "Ese aviso ya no es válido.\n",
+            return Response("Listo, una persona lo va a revisar.\n" if ok else "Ese aviso ya no es válido.\n",
                             200 if ok else 400)
 
         cuerpo, formulario, motivo = b"", [], ""
@@ -97,13 +101,15 @@ def crear_puerta(casos, politica, destino, secreto="", max_mb=16, clasificador=N
                 elif request.mimetype == FORMULARIOS[0]:
                     cuerpo = urlencode(formulario).encode()
         d = revisar(politica, request.method, crudo, ip, request.headers.get("User-Agent", ""),
-                    formulario, excepciones)
+                    formulario, excepciones, rol_de(request.cookies))
         if motivo and d.hallazgo.accion != "ataque":
             d = Decision(Hallazgo("negar", motivo, "cuerpo"), d.ruta, d.consulta, d.patron)
         if d.hallazgo.accion != "pasar":
             evento, limitar = casos.anotar(ip, request.method, d)
             if limitar:
                 return Response("Demasiadas peticiones raras seguidas. Espera un minuto.\n", 429)
+            if d.hallazgo.regla == "sin_sesion":
+                return Response("Primero entra con tu usuario.\n", 401)
             if d.hallazgo.accion != "raro":
                 return Response(render_template_string(CORTADA, evento=evento), 403)
         elif app.mirar_despues:

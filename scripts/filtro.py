@@ -3,7 +3,9 @@
   python scripts/filtro.py usuario NOMBRE ROL    crea o cambia un usuario; la clave se escribe en la terminal
   python scripts/filtro.py                       prende todo
 
-Variables: OCTO_DESTINO (servidor protegido, 127.0.0.1:8000) y OCTO_NGINX_SECRETO (obligatoria detrás de Nginx).
+ROL: chief_executive (bloquea), senior_executive (revisa) o chief_operator (aprueba reglas).
+Variables: OCTO_DESTINO (servidor protegido, 127.0.0.1:8000), OCTO_NGINX_SECRETO (obligatoria detrás de Nginx)
+y OCTO_LLAVE_APP (la secret_key de la aplicación; sin ella se niega todo lo que pida rol).
 """
 import getpass
 import json
@@ -68,8 +70,11 @@ def main():
         ia = Clasificador.cargar(modelo)
     else:
         logging.warning("sin clasificador: solo reglas. Entrénalo con scripts/entrenar_clasificador.py")
+    llave = os.environ.get("OCTO_LLAVE_APP", "")
+    if not llave:
+        logging.warning("sin OCTO_LLAVE_APP: no se sabe el rol de nadie y se niega lo que lo pida")
     puerta = crear_puerta(casos, cargar_json(FILTRO / "politica.json"), (host, int(puerto)),
-                          os.environ.get("OCTO_NGINX_SECRETO", ""), clasificador=ia)
+                          os.environ.get("OCTO_NGINX_SECRETO", ""), clasificador=ia, llave_app=llave)
     panel = crear_panel(casos, usuarios, config["roles"], secrets.token_hex(32))
     threading.Thread(target=serve, args=(panel,), kwargs={"listen": "127.0.0.1:5051"}, daemon=True).start()
     serve(puerta, listen="127.0.0.1:5050", threads=16)

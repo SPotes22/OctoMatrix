@@ -9,13 +9,13 @@
   ],
   "url_panel": "http://127.0.0.1:5051",
   "roles": {
-    "admin_bloqueos": [
+    "chief_executive": [
       "bloqueo"
     ],
-    "operaciones": [
+    "senior_executive": [
       "revision"
     ],
-    "admin_reglas": [
+    "chief_operator": [
       "regla"
     ]
   },
@@ -30,8 +30,8 @@
     }
   },
   "puestos": {
-    "bloqueo": "Bloqueos",
-    "revision": "Operaciones",
-    "regla": "Reglas"
+    "bloqueo": "Chief Executive",
+    "revision": "Senior Executive",
+    "regla": "Chief Operator"
   }
 }

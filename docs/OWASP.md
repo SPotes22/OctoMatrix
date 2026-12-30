@@ -4,7 +4,7 @@ Edición vigente según [OWASP](https://owasp.org/www-project-top-ten/), consult
 
 | Categoría | ¿Se ve en la petición? | Qué detecta |
 |---|---|---|
-| A01 Control de acceso roto | Sí, en parte | `../`, rutas ambiguas, método u origen no permitido, redirección a otro sitio, SSRF. No ve si un dato es de otra cuenta. |
+| A01 Control de acceso roto | Sí, en parte | `../`, rutas ambiguas, método, rol u origen no permitido, redirección a otro sitio, SSRF. No ve si un dato es de otra cuenta. |
 | A02 Configuración insegura | Solo indicios | Búsqueda de `.env`, `.git` o respaldos; XML con entidades externas |
 | A03 Cadena de suministro | No | |
 | A04 Fallas criptográficas | No | |

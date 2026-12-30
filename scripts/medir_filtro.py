@@ -27,7 +27,7 @@ from urllib.parse import quote
 cortes = []; total = 0
 for n in NOMBRES:
     for m, r, f in (("GET", "/descargar/" + quote(n), []), ("POST", "/eliminar", [("archivo", n)]), ("POST", "/subir", [("archivo", n)])):
-        total += 1; d = revisar(POLITICA, m, r, "127.0.0.1", "", f)
+        total += 1; d = revisar(POLITICA, m, r, "127.0.0.1", "", f, rol="administrator")
         if d.hallazgo.accion in ("negar", "ataque"): cortes.append((r[:40], n, d.hallazgo.regla))
 print(f"microNAS, uso normal con nombres variados: {len(cortes)} de {total} cortadas"); [print("  ", c) for c in cortes]
 

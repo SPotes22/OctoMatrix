@@ -1,6 +1,6 @@
 """La IA que distingue: mira cada valor de la petición y dice qué ataque parece y su categoría OWASP 2025.
 
-Solo escala. Quien bloquea son las reglas; lo que esta clase marca llega a operaciones.
+Solo escala. Quien bloquea son las reglas; lo que esta clase marca llega a revisión.
 Mira valores sueltos (un parámetro, un campo, un tramo de la ruta) y no la petición entera: así aprende
 cómo es un ataque y no cómo son las rutas de una aplicación, que era por lo que el modelo anterior
 marcaba tráfico normal de cualquier sitio nuevo.

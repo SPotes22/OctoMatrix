@@ -9,6 +9,7 @@ from pathlib import Path
 from waitress import create_server
 
 AQUI = Path(__file__).parent
+MICRONAS = Path(os.environ.get("MICRONAS", AQUI / "micronas")).resolve()  # otra copia: MICRONAS=carpeta del clon
 CLAVES = {u: secrets.token_urlsafe(12) for u in ("admin", "cliente", "usuario")}
 
 
@@ -25,7 +26,7 @@ def micronas():
     antes = os.getcwd()
     os.chdir(base)  # microNAS usa ./archivos
     try:
-        spec = importlib.util.spec_from_file_location("servidor", AQUI / "micronas" / "servidor.py")
+        spec = importlib.util.spec_from_file_location("servidor", MICRONAS / "servidor.py")
         m = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(m)
     finally:

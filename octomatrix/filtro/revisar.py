@@ -52,6 +52,8 @@ OWASP = {
     "ssrf": (_A01, "pide que el servidor visite una dirección interna"),
     "origen_no_permitido": (_A01, "usa una función restringida desde un equipo sin permiso"),
     "ruta_ambigua": (_A01, "escribe la ruta de una forma que puede evadir el control"),
+    "rol_no_permitido": (_A01, "un usuario intenta algo que su rol no permite"),
+    "sin_sesion": (_A01, "pide una función con rol sin haber entrado"),
     "ruta_no_declarada": (_A01, "pide una ruta que no está permitida"),
     "metodo_no_permitido": (_A01, "usa un método que esa ruta no permite"),
     "privilege_escalation": (_A01, "intenta darse un rol mayor"),
@@ -76,7 +78,8 @@ def explicar(regla: str) -> str:
 
 # Quitar estas reglas con una excepción abriría el hueco que el filtro existe para tapar.
 SIN_EXCEPCION = {"archivo_fuera_de_carpeta", "path_traversal", "ruta_ambigua", "ruta_no_declarada",
-                 "metodo_no_permitido", "origen_no_permitido", "escaner", "cuerpo_no_revisable"}
+                 "metodo_no_permitido", "origen_no_permitido", "rol_no_permitido", "sin_sesion",
+                 "escaner", "cuerpo_no_revisable"}
 
 
 @dataclass
@@ -180,7 +183,8 @@ def revisar_valor(nombre, valor, patron, excepciones, hosts=()):
     return h
 
 
-def revisar(politica, metodo, destino, ip, agente="", formulario=(), excepciones=frozenset()) -> Decision:
+def revisar(politica, metodo, destino, ip, agente="", formulario=(), excepciones=frozenset(), rol="") -> Decision:
+    """rol: el del usuario que ya entró, o "" si no hay sesión válida."""
     try:
         ruta, consulta = normalizar(destino)
     except RutaMala as e:
@@ -209,6 +213,8 @@ def revisar(politica, metodo, destino, ip, agente="", formulario=(), excepciones
         h.append(Hallazgo("negar", "metodo_no_permitido", "metodo", metodo[:20]))
     elif "desde" in reglas and not en_redes(ip, reglas["desde"]):
         h.append(Hallazgo("negar", "origen_no_permitido", "ip"))
+    elif "roles" in reglas and rol not in reglas["roles"]:
+        h.append(Hallazgo("negar", "rol_no_permitido" if rol else "sin_sesion", "rol", rol))
     peor = max(h, key=lambda x: SEVERIDAD[x.accion], default=Hallazgo("pasar"))
     return Decision(peor, ruta, consulta, patron)
 

@@ -1,0 +1,9 @@
+# Ingreso antes de llegar a Nginx. Cambia usuario y clave; no subas este archivo con la clave puesta.
+on_http_request:
+  - actions:
+      - type: basic-auth
+        config:
+          realm: OctoMatrix
+          credentials:
+            - "CAMBIAR_USUARIO:CAMBIAR_CLAVE"
+          enforce: true

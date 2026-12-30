@@ -31,6 +31,7 @@ def micronas():
         spec.loader.exec_module(m)
     finally:
         os.chdir(antes)
+    (base / "archivos").mkdir(exist_ok=True)
     m.UPLOAD_FOLDER = str(base / "archivos")
     m.app.secret_key = secrets.token_hex(32)
     for u, c in CLAVES.items():

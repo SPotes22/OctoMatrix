@@ -20,7 +20,9 @@ python -m pytest -q ../test_base.py              # señales y ataques de ejemplo
 python test_octo.py                              # filtro, casos, correo, panel e IA
 python test_arranque.py                          # servicio completo y las tres personas
 cd ../..
-python scripts/entrenar_clasificador.py --final  # entrena la IA y la mide
+python scripts/entrenar_clasificador.py          # entrena la IA: models/clasificador.pkl
+python scripts/medir_modelo.py                   # la mide con textos y ataques que no vio (Windows con Git)
+python scripts/medir_modelo.py --comprobar       # revisa que en este equipo se comporte igual
 python scripts/medir_filtro.py                   # borrado fuera de la carpeta, nombres normales y demora
 python scripts/medir_registro.py access.log      # falsos positivos con tráfico propio
 ```

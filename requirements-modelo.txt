@@ -1,0 +1,7 @@
+# Versiones con las que se entrenó models/clasificador.pkl (Python 3.14). Con otras puede fallar o dar otro resultado.
+scikit-learn==1.10.0
+numpy==2.6.0
+scipy==1.18.1
+joblib==1.6.0
+threadpoolctl==3.8.0
+narwhals==2.31.0

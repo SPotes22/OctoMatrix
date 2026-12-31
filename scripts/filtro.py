@@ -64,7 +64,7 @@ def main():
     host, _, puerto = os.environ.get("OCTO_DESTINO", "127.0.0.1:8000").partition(":")
     casos = Casos(DATOS / "octo.db", config, cargar_json(FILTRO / "ataques.json"))
     en_segundo_plano(casos, config["correo"])
-    modelo, ia = AQUI / "models" / "clasificador.joblib", None
+    modelo, ia = AQUI / "models" / "clasificador.pkl", None
     if modelo.exists():
         from octomatrix.filtro.clasificador import Clasificador
         ia = Clasificador.cargar(modelo)

@@ -22,7 +22,7 @@ def limite95(fallos, n):
 
 
 def main():
-    modelo = RAIZ / "models" / "clasificador.joblib"
+    modelo = RAIZ / "models" / "clasificador.pkl"
     ia = None
     if modelo.exists():
         from octomatrix.filtro.clasificador import Clasificador
